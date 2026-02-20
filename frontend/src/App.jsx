@@ -56,7 +56,6 @@ function App() {
     if (isLoggedIn) {
       fetchMessages()
       fetchUsers()
-      // Refrescar lista de usuarios cada 5 segundos
       const interval = setInterval(fetchUsers, 5000)
       return () => clearInterval(interval)
     }
@@ -70,9 +69,7 @@ function App() {
     }
 
     try {
-      const response = await axios.post(`${API_BASE}/api/login`, null, {
-        params: { username: loginInput }
-      })
+      await axios.post(`${API_BASE}/api/login`, null, { params: { username: loginInput } })
       setUsername(loginInput)
       setIsLoggedIn(true)
       setLoginInput('')
@@ -106,6 +103,13 @@ function App() {
     }
   }
 
+  // Chat estático para la lista de chats
+  const staticChats = [
+    { id: 1, title: 'Chat Principal' },
+    { id: 2, title: 'Anuncios' },
+    { id: 3, title: 'Equipo' }
+  ]
+
   if (!isLoggedIn) {
     return (
       <div className="login-container">
@@ -128,21 +132,32 @@ function App() {
   }
 
   return (
-    <div className="chat-container">
+    <div className="chat-container minimal">
+      <aside className="chats-sidebar">
+        <h3 className="chats-title">Chats</h3>
+        <ul className="chats-list">
+          {staticChats.map(c => (
+            <li key={c.id} className={`chat-item ${c.id === 1 ? 'active' : ''}`}>
+              {c.title}
+            </li>
+          ))}
+        </ul>
+      </aside>
+
       <div className="chat-main">
-        <div className="chat-header">
-          <h1>Chat Interno</h1>
-          <p className="user-badge">Usuario: {username}</p>
+        <div className="chat-header minimal-header">
+          <h2>Chat Principal</h2>
+          <p className="user-badge">{username}</p>
         </div>
-        
-        <div className="chat-content">
+
+        <div className="chat-content minimal-content">
           <MessageArea messages={messages} currentUser={username} />
           <MessageInput onSendMessage={handleSendMessage} />
         </div>
       </div>
 
-      <aside className="sidebar">
-        <h2>Usuarios Conectados</h2>
+      <aside className="sidebar users-sidebar">
+        <h3 className="users-title">Usuarios</h3>
         <UserList users={users} currentUser={username} />
       </aside>
     </div>
